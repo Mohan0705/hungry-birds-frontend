@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hungry Birds — Multi Cuisine Restaurant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #111111;
+    --card: #161616;
+    --border: #222222;
+    --orange: #FF6B1A;
+    --orange-light: #FF8C42;
+    --orange-glow: rgba(255,107,26,0.18);
+    --cream: #FFF5E6;
+    --text: #E8E2D9;
+    --muted: #7A7269;
+    --success: #22c55e;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 3px; }
+
+  /* ── NAVBAR ─────────────────────────────────────────────────────────── */
+  .navbar {
+    position: fixed; top:0; left:0; right:0; z-index:1000;
+    padding: 18px 40px;
+    display: flex; align-items:center; justify-content:space-between;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,107,26,0.1);
+    transition: all 0.3s ease;
+  }
+  .navbar.scrolled {
+    padding: 12px 40px;
+    background: rgba(10,10,10,0.97);
+    box-shadow: 0 4px 40px rgba(0,0,0,0.5);
+  }
+  .nav-logo {
+    display: flex; align-items:center; gap: 12px; cursor:pointer;
+  }
+  .nav-logo-icon {
+    width: 42px; height: 42px; background: var(--orange);
+    border-radius: 12px;
+    display: flex; align-items:center; justify-content:center;
+    font-size: 20px;
+    box-shadow: 0 0 20px rgba(255,107,26,0.4);
+  }
+  .nav-logo-text { font-family:'Playfair Display', serif; font-size:1.2rem; font-weight:700; color:#fff; }
+  .nav-logo-sub { font-size:0.65rem; color:var(--orange); letter-spacing:3px; text-transform:uppercase; }
+  .nav-links { display:flex; gap:32px; list-style:none; }
+  .nav-links a {
+    color:var(--muted); font-size:0.85rem; text-decoration:none;
+    letter-spacing:1px; text-transform:uppercase; font-weight:500;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color:var(--orange); }
+  .nav-cart-btn {
+    background: var(--orange); color:#fff;
+    border:none; padding:10px 22px; border-radius:8px;
+    font-family:'DM Sans',sans-serif; font-size:0.85rem; font-weight:600;
+    cursor:pointer; display:flex; align-items:center; gap:8px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(255,107,26,0.35);
+  }
+  .nav-cart-btn:hover { background:var(--orange-light); transform:translateY(-1px); }
+  .cart-badge {
+    background:#fff; color:var(--orange); border-radius:50%;
+    width:20px; height:20px; display:flex; align-items:center; justify-content:center;
+    font-size:0.7rem; font-weight:700;
+  }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; }
+  .hamburger span { width:24px; height:2px; background:var(--text); border-radius:2px; transition: all 0.3s; }
+
+  /* ── HERO ────────────────────────────────────────────────────────────── */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items:center; justify-content:center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position:absolute; inset:0;
+    background-image: url('https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1600');
+    background-size:cover; background-position:center;
+    transform: scale(1.05);
+    animation: heroZoom 12s ease-in-out infinite alternate;
+  }
+  @keyframes heroZoom { from { transform:scale(1.05); } to { transform:scale(1.12); } }
+  .hero-overlay {
+    position:absolute; inset:0;
+    background: linear-gradient(
+      135deg,
+      rgba(10,10,10,0.92) 0%,
+      rgba(10,10,10,0.65) 50%,
+      rgba(255,107,26,0.08) 100%
+    );
+  }
+  .hero-content {
+    position:relative; z-index:2;
+    text-align:center; max-width:780px; padding:0 24px;
+    animation: fadeUp 1s ease both;
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background: rgba(255,107,26,0.15); border:1px solid rgba(255,107,26,0.3);
+    padding:8px 20px; border-radius:40px; margin-bottom:28px;
+    font-size:0.78rem; letter-spacing:2.5px; text-transform:uppercase; color:var(--orange);
+    animation: fadeUp 1s 0.2s ease both;
+  }
+  .hero-title {
+    font-family:'Playfair Display',serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight:900; line-height:1.05;
+    color:#fff; margin-bottom:20px;
+    animation: fadeUp 1s 0.35s ease both;
+  }
+  .hero-title span { color:var(--orange); font-style:italic; }
+  .hero-subtitle {
+    font-size:1.05rem; color:rgba(232,226,217,0.75); line-height:1.7;
+    margin-bottom:40px; animation: fadeUp 1s 0.5s ease both;
+  }
+  .hero-ctas { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; animation: fadeUp 1s 0.65s ease both; }
+  .btn-primary {
+    background: var(--orange); color:#fff;
+    border:none; padding:16px 36px; border-radius:10px;
+    font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:600;
+    cursor:pointer; transition:all 0.25s; letter-spacing:0.5px;
+    box-shadow: 0 8px 32px rgba(255,107,26,0.4);
+  }
+  .btn-primary:hover { background:var(--orange-light); transform:translateY(-2px); box-shadow:0 12px 40px rgba(255,107,26,0.5); }
+  .btn-secondary {
+    background:transparent; color:#fff;
+    border:1.5px solid rgba(255,255,255,0.3); padding:16px 36px; border-radius:10px;
+    font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:500;
+    cursor:pointer; transition:all 0.25s;
+  }
+  .btn-secondary:hover { border-color:var(--orange); color:var(--orange); }
+  .hero-stats {
+    position:absolute; bottom:48px; left:50%; transform:translateX(-50%);
+    display:flex; gap:48px; z-index:2;
+    animation: fadeUp 1s 0.8s ease both;
+  }
+  .stat-item { text-align:center; }
+  .stat-num { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--orange); }
+  .stat-label { font-size:0.7rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:2px; }
+  .hero-scroll {
+    position:absolute; bottom:48px; right:48px; z-index:2;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    color:var(--muted); font-size:0.65rem; letter-spacing:2px; text-transform:uppercase;
+  }
+  .scroll-line { width:1px; height:50px; background:linear-gradient(to bottom,var(--orange),transparent); animation: scrollPulse 2s ease infinite; }
+  @keyframes scrollPulse { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+
+  /* ── SECTIONS ────────────────────────────────────────────────────────── */
+  .section { padding: 100px 40px; max-width:1300px; margin:0 auto; }
+  .section-header { text-align:center; margin-bottom:64px; }
+  .section-tag {
+    display:inline-block; color:var(--orange); font-size:0.72rem;
+    letter-spacing:3px; text-transform:uppercase; font-weight:600;
+    margin-bottom:14px;
+  }
+  .section-title {
+    font-family:'Playfair Display',serif; font-size:clamp(2rem,4vw,3rem);
+    font-weight:900; color:#fff; line-height:1.1;
+  }
+  .section-line {
+    width:50px; height:3px; background:var(--orange);
+    margin:18px auto 0; border-radius:2px;
+  }
+
+  /* ── ABOUT / FEATURES ────────────────────────────────────────────────── */
+  .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+  .about-img-wrap {
+    position:relative; border-radius:20px; overflow:hidden;
+    height:500px;
+  }
+  .about-img-wrap img { width:100%; height:100%; object-fit:cover; }
+  .about-img-badge {
+    position:absolute; bottom:24px; right:24px;
+    background:var(--orange); color:#fff; border-radius:12px;
+    padding:16px 22px; text-align:center;
+    box-shadow:0 8px 30px rgba(255,107,26,0.5);
+  }
+  .about-img-badge .num { font-family:'Playfair Display',serif; font-size:2rem; font-weight:900; }
+  .about-img-badge .lbl { font-size:0.72rem; opacity:0.9; letter-spacing:1px; }
+  .about-text .section-title { text-align:left; }
+  .about-text .section-line { margin:18px 0; }
+  .about-text p { color:var(--muted); line-height:1.8; margin-bottom:16px; }
+  .features-row { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:32px; }
+  .feature-card {
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:20px; display:flex; gap:14px; align-items:flex-start;
+    transition: border-color 0.25s;
+  }
+  .feature-card:hover { border-color:var(--orange); }
+  .feature-icon { font-size:1.5rem; flex-shrink:0; }
+  .feature-card h4 { font-size:0.9rem; font-weight:600; color:#fff; margin-bottom:4px; }
+  .feature-card p { font-size:0.78rem; color:var(--muted); line-height:1.5; }
+
+  /* ── MENU SECTION ────────────────────────────────────────────────────── */
+  .menu-section { background:var(--dark); padding:100px 0; }
+  .menu-inner { max-width:1300px; margin:0 auto; padding:0 40px; }
+  .category-tabs {
+    display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:52px;
+  }
+  .cat-tab {
+    padding:10px 24px; border-radius:40px; border:1.5px solid var(--border);
+    background:transparent; color:var(--muted); cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-size:0.85rem; font-weight:500;
+    letter-spacing:0.5px; transition:all 0.2s;
+  }
+  .cat-tab:hover { border-color:var(--orange); color:var(--orange); }
+  .cat-tab.active {
+    background:var(--orange); border-color:var(--orange); color:#fff;
+    box-shadow:0 4px 20px rgba(255,107,26,0.35);
+  }
+  .menu-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap:28px;
+  }
+  .menu-card {
+    background:var(--card); border:1px solid var(--border); border-radius:18px;
+    overflow:hidden; transition:all 0.3s; cursor:default;
+    animation: cardIn 0.5s ease both;
+  }
+  @keyframes cardIn { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+  .menu-card:hover { border-color:var(--orange); transform:translateY(-6px); box-shadow:0 20px 50px rgba(0,0,0,0.4); }
+  .menu-card-img {
+    width:100%; height:210px; object-fit:cover; display:block;
+    transition: transform 0.4s;
+  }
+  .menu-card:hover .menu-card-img { transform:scale(1.04); }
+  .menu-card-img-wrap { overflow:hidden; position:relative; }
+  .veg-badge {
+    position:absolute; top:12px; left:12px;
+    width:22px; height:22px; border-radius:4px;
+    border:2px solid; display:flex; align-items:center; justify-content:center;
+    font-size:8px; font-weight:700;
+  }
+  .veg-badge.veg { border-color:#22c55e; color:#22c55e; background:rgba(34,197,94,0.15); }
+  .veg-badge.nonveg { border-color:#ef4444; color:#ef4444; background:rgba(239,68,68,0.15); }
+  .popular-ribbon {
+    position:absolute; top:12px; right:12px;
+    background:var(--orange); color:#fff;
+    padding:4px 10px; border-radius:20px;
+    font-size:0.65rem; font-weight:700; letter-spacing:1px;
+  }
+  .menu-card-body { padding:18px; }
+  .menu-card-name { font-size:1rem; font-weight:600; color:#fff; margin-bottom:6px; }
+  .menu-card-desc { font-size:0.78rem; color:var(--muted); line-height:1.5; margin-bottom:14px; min-height:36px; }
+  .menu-card-footer { display:flex; align-items:center; justify-content:space-between; }
+  .menu-card-price { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; color:var(--orange); }
+  .add-btn {
+    background:var(--orange); color:#fff; border:none;
+    width:38px; height:38px; border-radius:10px;
+    font-size:1.4rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s; box-shadow:0 4px 14px rgba(255,107,26,0.35);
+  }
+  .add-btn:hover { background:var(--orange-light); transform:scale(1.1); }
+  .qty-control { display:flex; align-items:center; gap:10px; }
+  .qty-btn {
+    width:32px; height:32px; border-radius:8px; border:1.5px solid var(--orange);
+    background:transparent; color:var(--orange); font-size:1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:all 0.15s;
+  }
+  .qty-btn:hover { background:var(--orange); color:#fff; }
+  .qty-num { font-weight:700; font-size:0.95rem; color:#fff; min-width:20px; text-align:center; }
+  .spice-dot { display:inline-flex; align-items:center; gap:3px; font-size:0.7rem; color:var(--muted); }
+
+  /* ── GALLERY ─────────────────────────────────────────────────────────── */
+  .gallery-grid {
+    display:grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 240px 240px;
+    gap:16px;
+  }
+  .gallery-item { border-radius:16px; overflow:hidden; }
+  .gallery-item img { width:100%; height:100%; object-fit:cover; transition:transform 0.4s; display:block; }
+  .gallery-item:hover img { transform:scale(1.06); }
+  .gallery-item.tall { grid-row:span 2; }
+
+  /* ── TESTIMONIALS ────────────────────────────────────────────────────── */
+  .reviews-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:24px; }
+  .review-card {
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:28px; transition:border-color 0.25s;
+  }
+  .review-card:hover { border-color:var(--orange); }
+  .review-stars { color:var(--orange); font-size:0.9rem; margin-bottom:14px; letter-spacing:2px; }
+  .review-text { color:var(--muted); line-height:1.7; font-size:0.9rem; margin-bottom:20px; }
+  .review-author { display:flex; align-items:center; gap:12px; }
+  .review-avatar {
+    width:42px; height:42px; border-radius:50%; object-fit:cover;
+    border:2px solid var(--orange);
+  }
+  .review-name { font-weight:600; font-size:0.9rem; color:#fff; }
+  .review-date { font-size:0.72rem; color:var(--muted); }
+
+  /* ── LOCATION ────────────────────────────────────────────────────────── */
+  .location-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+  .location-info { }
+  .info-row {
+    display:flex; gap:16px; padding:18px 0;
+    border-bottom:1px solid var(--border); align-items:flex-start;
+  }
+  .info-row:last-child { border:none; }
+  .info-icon { font-size:1.3rem; flex-shrink:0; }
+  .info-label { font-size:0.7rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+  .info-val { color:#fff; font-size:0.95rem; line-height:1.5; }
+  .info-val a { color:var(--orange); text-decoration:none; }
+  .map-placeholder {
+    background:var(--card); border:1px solid var(--border); border-radius:20px;
+    height:380px; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:16px; text-align:center; padding:32px;
+  }
+  .map-icon { font-size:3rem; }
+  .map-placeholder p { color:var(--muted); line-height:1.6; font-size:0.9rem; }
+  .map-placeholder a {
+    background:var(--orange); color:#fff; text-decoration:none;
+    padding:12px 28px; border-radius:8px; font-size:0.88rem; font-weight:600;
+    transition:background 0.2s; display:inline-block; margin-top:8px;
+    box-shadow:0 4px 20px rgba(255,107,26,0.35);
+  }
+  .map-placeholder a:hover { background:var(--orange-light); }
+
+  /* ── CART DRAWER ─────────────────────────────────────────────────────── */
+  .cart-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:2000;
+    backdrop-filter:blur(4px);
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+  .cart-drawer {
+    position:fixed; top:0; right:0; bottom:0; width:420px;
+    background:var(--dark); border-left:1px solid var(--border);
+    z-index:2001; display:flex; flex-direction:column;
+    animation: slideIn 0.3s ease;
+    box-shadow:-20px 0 60px rgba(0,0,0,0.5);
+  }
+  @keyframes slideIn { from{transform:translateX(100%);} to{transform:translateX(0);} }
+  .cart-header {
+    padding:24px 28px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .cart-title { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; color:#fff; }
+  .cart-close {
+    background:var(--card); border:1px solid var(--border); color:var(--muted);
+    width:36px; height:36px; border-radius:8px; cursor:pointer;
+    font-size:1.1rem; display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s;
+  }
+  .cart-close:hover { border-color:var(--orange); color:var(--orange); }
+  .cart-items { flex:1; overflow-y:auto; padding:20px 28px; }
+  .cart-item {
+    display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--border);
+    align-items:center;
+  }
+  .cart-item-img { width:64px; height:64px; border-radius:10px; object-fit:cover; flex-shrink:0; }
+  .cart-item-info { flex:1; }
+  .cart-item-name { font-size:0.9rem; font-weight:600; color:#fff; margin-bottom:4px; }
+  .cart-item-price { font-size:0.85rem; color:var(--orange); }
+  .cart-empty {
+    text-align:center; padding:60px 0;
+    display:flex; flex-direction:column; align-items:center; gap:16px;
+  }
+  .cart-empty-icon { font-size:4rem; opacity:0.3; }
+  .cart-empty p { color:var(--muted); }
+  .cart-footer { padding:24px 28px; border-top:1px solid var(--border); }
+  .cart-summary { margin-bottom:16px; }
+  .cart-row { display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.88rem; color:var(--muted); }
+  .cart-total { font-size:1.1rem; font-weight:700; color:#fff; border-top:1px solid var(--border); padding-top:10px; margin-top:8px; }
+  .checkout-btn {
+    width:100%; background:var(--orange); color:#fff; border:none;
+    padding:16px; border-radius:10px; font-family:'DM Sans',sans-serif;
+    font-size:1rem; font-weight:700; cursor:pointer; transition:all 0.2s;
+    box-shadow:0 6px 24px rgba(255,107,26,0.4); display:flex; align-items:center;
+    justify-content:center; gap:8px;
+  }
+  .checkout-btn:hover { background:var(--orange-light); transform:translateY(-1px); }
+
+  /* ── CHECKOUT MODAL ──────────────────────────────────────────────────── */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:3000;
+    display:flex; align-items:center; justify-content:center; padding:24px;
+    backdrop-filter:blur(6px); animation:fadeIn 0.2s ease;
+  }
+  .modal {
+    background:var(--dark); border:1px solid var(--border); border-radius:24px;
+    width:100%; max-width:540px; max-height:90vh; overflow-y:auto;
+    animation: popIn 0.3s ease;
+  }
+  @keyframes popIn { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }
+  .modal-header {
+    padding:28px 32px 20px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .modal-title { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; color:#fff; }
+  .modal-body { padding:28px 32px; }
+  .form-group { margin-bottom:20px; }
+  .form-label { display:block; font-size:0.78rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; font-weight:600; }
+  .form-input {
+    width:100%; background:var(--card); border:1.5px solid var(--border);
+    color:var(--text); padding:14px 18px; border-radius:10px;
+    font-family:'DM Sans',sans-serif; font-size:0.95rem;
+    outline:none; transition:border-color 0.2s;
+  }
+  .form-input:focus { border-color:var(--orange); }
+  .form-input::placeholder { color:var(--muted); }
+  textarea.form-input { resize:vertical; min-height:90px; }
+  .order-summary-box {
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:18px; margin-bottom:20px;
+  }
+  .order-summary-box h4 { font-size:0.8rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+  .summary-item { display:flex; justify-content:space-between; font-size:0.88rem; margin-bottom:8px; color:var(--text); }
+  .summary-divider { border:none; border-top:1px solid var(--border); margin:12px 0; }
+  .summary-total { display:flex; justify-content:space-between; font-weight:700; color:#fff; font-size:1rem; }
+  .wa-btn {
+    width:100%; background:#25D366; color:#fff; border:none;
+    padding:17px; border-radius:10px; font-family:'DM Sans',sans-serif;
+    font-size:1rem; font-weight:700; cursor:pointer; transition:all 0.2s;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    box-shadow:0 6px 24px rgba(37,211,102,0.35);
+  }
+  .wa-btn:hover { opacity:0.9; transform:translateY(-1px); }
+  .wa-icon { font-size:1.3rem; }
+  .success-screen { text-align:center; padding:40px 20px; }
+  .success-icon { font-size:4rem; margin-bottom:16px; }
+  .success-title { font-family:'Playfair Display',serif; font-size:1.8rem; color:#fff; margin-bottom:10px; }
+  .success-msg { color:var(--muted); line-height:1.6; margin-bottom:24px; }
+
+  /* ── FOOTER ──────────────────────────────────────────────────────────── */
+  footer {
+    background:var(--dark); border-top:1px solid var(--border);
+    padding:60px 40px 30px;
+  }
+  .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:48px; max-width:1300px; margin:0 auto; }
+  .footer-brand { }
+  .footer-brand p { color:var(--muted); font-size:0.88rem; line-height:1.7; margin:16px 0; max-width:300px; }
+  .footer-social { display:flex; gap:12px; }
+  .social-link {
+    width:38px; height:38px; border-radius:8px; border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--muted); text-decoration:none; font-size:1rem; transition:all 0.2s;
+  }
+  .social-link:hover { border-color:var(--orange); color:var(--orange); }
+  .footer-col h4 { font-size:0.78rem; letter-spacing:2px; text-transform:uppercase; color:var(--orange); margin-bottom:20px; font-weight:600; }
+  .footer-col ul { list-style:none; }
+  .footer-col ul li { margin-bottom:12px; }
+  .footer-col ul li a { color:var(--muted); text-decoration:none; font-size:0.88rem; transition:color 0.2s; cursor:pointer; }
+  .footer-col ul li a:hover { color:var(--orange); }
+  .footer-bottom { max-width:1300px; margin:40px auto 0; padding-top:24px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  .footer-bottom p { color:var(--muted); font-size:0.8rem; }
+
+  /* ── LOADING ─────────────────────────────────────────────────────────── */
+  .loader { display:flex; align-items:center; justify-content:center; gap:12px; padding:60px; }
+  .loader-dot { width:10px; height:10px; border-radius:50%; background:var(--orange); animation:bounce 0.8s ease infinite; }
+  .loader-dot:nth-child(2) { animation-delay:0.15s; }
+  .loader-dot:nth-child(3) { animation-delay:0.3s; }
+  @keyframes bounce { 0%,80%,100%{transform:scale(0.6);} 40%{transform:scale(1);} }
+
+  /* ── TOAST ───────────────────────────────────────────────────────────── */
+  .toast {
+    position:fixed; bottom:32px; left:50%; transform:translateX(-50%);
+    background:var(--card); border:1px solid var(--orange); border-radius:10px;
+    padding:14px 24px; color:#fff; font-size:0.9rem; z-index:9999;
+    animation: toastIn 0.3s ease;
+    box-shadow:0 8px 30px rgba(0,0,0,0.4);
+    white-space:nowrap;
+  }
+  @keyframes toastIn { from{opacity:0;transform:translate(-50%,20px);} to{opacity:1;transform:translate(-50%,0);} }
+
+  /* ── RESPONSIVE ──────────────────────────────────────────────────────── */
+  @media(max-width:900px) {
+    .navbar { padding:16px 24px; }
+    .nav-links { display:none; }
+    .hamburger { display:flex; }
+    .nav-links.open {
+      display:flex; flex-direction:column;
+      position:absolute; top:100%; left:0; right:0;
+      background:var(--dark); padding:20px 24px; gap:20px;
+      border-bottom:1px solid var(--border);
+    }
+    .about-grid, .location-grid { grid-template-columns:1fr; }
+    .about-img-wrap { height:300px; }
+    .features-row { grid-template-columns:1fr; }
+    .gallery-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto; }
+    .gallery-item.tall { grid-row:span 1; }
+    .footer-grid { grid-template-columns:1fr; }
+    .hero-stats { gap:28px; }
+    .hero-scroll { display:none; }
+    .cart-drawer { width:100%; }
+    .section { padding:60px 24px; }
+    .menu-inner { padding:0 24px; }
+    .footer-bottom { flex-direction:column; text-align:center; }
+  }
+  @media(max-width:600px) {
+    .modal { border-radius:16px; }
+    .modal-header, .modal-body { padding:20px; }
+    .hero-ctas { flex-direction:column; align-items:center; }
+    .btn-primary, .btn-secondary { width:100%; max-width:300px; }
+    .reviews-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useContext, createContext, useRef, useCallback } = React;
+
+// ─── CONFIG ─────────────────────────────────────────────────────────────────
+const API_BASE = 'https://hungry-birds-api.onrender.com/api'; // Replace with your Render URL
+const WA_NUMBER = '919069024999';
+const DELIVERY_CHARGE = 40;
+const TAX_RATE = 0.05;
+
+// ─── STATIC MENU DATA (Used as fallback / demo when API unavailable) ─────────
+const STATIC_MENU = [
+  // Starters
+  { _id:'s1', name:'Chicken 65', category:'Starters', price:199, isVeg:false, isPopular:true, spiceLevel:'Hot', description:'Deep-fried spicy chicken marinated in red chili and curry leaves — a Hyderabadi classic', image:'https://images.pexels.com/photos/2338407/pexels-photo-2338407.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.5 },
+  { _id:'s2', name:'Paneer Tikka', category:'Starters', price:179, isVeg:true, isPopular:true, spiceLevel:'Medium', description:'Marinated cottage cheese cubes grilled to perfection in a tandoor with bell peppers', image:'https://images.pexels.com/photos/9609842/pexels-photo-9609842.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.3 },
+  { _id:'s3', name:'Mutton Seekh Kebab', category:'Starters', price:249, isVeg:false, isPopular:true, spiceLevel:'Hot', description:'Minced mutton skewers with aromatic spices, fresh herbs grilled over charcoal', image:'https://images.pexels.com/photos/410648/pexels-photo-410648.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.6 },
+  { _id:'s4', name:'Veg Spring Rolls', category:'Starters', price:120, isVeg:true, isPopular:false, spiceLevel:'Mild', description:'Crispy golden rolls packed with seasoned vegetables and glass noodles', image:'https://images.pexels.com/photos/5908226/pexels-photo-5908226.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.1 },
+  { _id:'s5', name:'Gobi Manchurian', category:'Starters', price:149, isVeg:true, isPopular:false, spiceLevel:'Medium', description:'Crispy cauliflower florets tossed in a tangy Indo-Chinese sauce', image:'https://images.pexels.com/photos/5560763/pexels-photo-5560763.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.0 },
+  // Biryani
+  { _id:'b1', name:'Chicken Biryani', category:'Biryani', price:220, isVeg:false, isPopular:true, spiceLevel:'Medium', description:'Fragrant basmati rice cooked with tender chicken pieces, saffron & whole spices', image:'https://images.pexels.com/photos/7394819/pexels-photo-7394819.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.7 },
+  { _id:'b2', name:'Mutton Biryani', category:'Biryani', price:299, isVeg:false, isPopular:true, spiceLevel:'Hot', description:'Slow-cooked dum biryani with succulent mutton pieces in aromatic Andhra style', image:'https://images.pexels.com/photos/12737656/pexels-photo-12737656.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.8 },
+  { _id:'b3', name:'Prawn Biryani', category:'Biryani', price:320, isVeg:false, isPopular:true, spiceLevel:'Hot', description:'Juicy coastal prawns marinated in bold spices, dum-cooked with aged basmati', image:'https://images.pexels.com/photos/8992923/pexels-photo-8992923.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.5 },
+  { _id:'b4', name:'Veg Biryani', category:'Biryani', price:180, isVeg:true, isPopular:false, spiceLevel:'Mild', description:'Garden fresh vegetables layered with basmati rice, caramelized onions & fried cashews', image:'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.0 },
+  { _id:'b5', name:'Egg Biryani', category:'Biryani', price:160, isVeg:false, isPopular:false, spiceLevel:'Medium', description:'Halved boiled eggs on a bed of spiced fragrant rice with mint & coriander', image:'https://images.pexels.com/photos/6941028/pexels-photo-6941028.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.1 },
+  // Tandoori
+  { _id:'t1', name:'Tandoori Chicken (Full)', category:'Tandoori', price:380, isVeg:false, isPopular:true, spiceLevel:'Hot', description:'Whole chicken marinated in yoghurt & spices, roasted in a clay oven till charred perfection', image:'https://images.pexels.com/photos/2611917/pexels-photo-2611917.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.7 },
+  { _id:'t2', name:'Tandoori Chicken (Half)', category:'Tandoori', price:199, isVeg:false, isPopular:false, spiceLevel:'Hot', description:'Half chicken with signature red marinade, mint chutney & onion rings', image:'https://images.pexels.com/photos/5410400/pexels-photo-5410400.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.4 },
+  { _id:'t3', name:'Murgh Malai Kebab', category:'Tandoori', price:279, isVeg:false, isPopular:true, spiceLevel:'Mild', description:'Creamy, melt-in-mouth chicken kebabs with cashew & cream marinade', image:'https://images.pexels.com/photos/4958641/pexels-photo-4958641.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.6 },
+  { _id:'t4', name:'Paneer Tikka Skewer', category:'Tandoori', price:229, isVeg:true, isPopular:false, spiceLevel:'Medium', description:'Skewered cottage cheese with capsicum & onion grilled with malai marinade', image:'https://images.pexels.com/photos/9785880/pexels-photo-9785880.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.2 },
+  // Main Course
+  { _id:'m1', name:'Butter Chicken', category:'Main Course', price:260, isVeg:false, isPopular:true, spiceLevel:'Mild', description:'Succulent chicken in rich tomato-cream sauce with butter and kasuri methi', image:'https://images.pexels.com/photos/3490257/pexels-photo-3490257.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.7 },
+  { _id:'m2', name:'Mutton Rogan Josh', category:'Main Course', price:320, isVeg:false, isPopular:true, spiceLevel:'Hot', description:'Tender mutton slow-cooked with Kashmiri red chilies, fennel & whole spices', image:'https://images.pexels.com/photos/5836401/pexels-photo-5836401.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.6 },
+  { _id:'m3', name:'Chicken Tikka Masala', category:'Main Course', price:269, isVeg:false, isPopular:true, spiceLevel:'Medium', description:'Grilled chicken tikka pieces simmered in a spiced tomato masala sauce', image:'https://images.pexels.com/photos/2474661/pexels-photo-2474661.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.5 },
+  { _id:'m4', name:'Dal Makhani', category:'Main Course', price:189, isVeg:true, isPopular:false, spiceLevel:'Mild', description:'Slow-cooked black lentils in a silky butter-cream sauce', image:'https://images.pexels.com/photos/7353380/pexels-photo-7353380.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.2 },
+  { _id:'m5', name:'Palak Paneer', category:'Main Course', price:199, isVeg:true, isPopular:false, spiceLevel:'Mild', description:'Fresh spinach puree with soft paneer cubes in an aromatic gravy', image:'https://images.pexels.com/photos/6260921/pexels-photo-6260921.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.1 },
+  { _id:'m6', name:'Chicken Fried Rice', category:'Main Course', price:189, isVeg:false, isPopular:false, spiceLevel:'Medium', description:'Fragrant fried rice with shredded chicken, scrambled egg & spring onions', image:'https://images.pexels.com/photos/723198/pexels-photo-723198.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.3 },
+  // Beverages
+  { _id:'v1', name:'Mango Lassi', category:'Beverages', price:89, isVeg:true, isPopular:true, spiceLevel:'Mild', description:'Thick, chilled yoghurt blended with Alphonso mango pulp and a pinch of cardamom', image:'https://images.pexels.com/photos/3625372/pexels-photo-3625372.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.5 },
+  { _id:'v2', name:'Masala Chai', category:'Beverages', price:49, isVeg:true, isPopular:false, spiceLevel:'Mild', description:'Aromatic spiced tea brewed with ginger, cardamom, cinnamon & fresh milk', image:'https://images.pexels.com/photos/1417945/pexels-photo-1417945.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.4 },
+  { _id:'v3', name:'Fresh Lime Soda', category:'Beverages', price:59, isVeg:true, isPopular:false, spiceLevel:'Mild', description:'Chilled soda with freshly squeezed lime, black salt and mint', image:'https://images.pexels.com/photos/1194030/pexels-photo-1194030.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.2 },
+  { _id:'v4', name:'Cold Coffee', category:'Beverages', price:99, isVeg:true, isPopular:false, spiceLevel:'Mild', description:'Creamy blended coffee with milk and vanilla ice cream — café style', image:'https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg?auto=compress&cs=tinysrgb&w=600', rating:4.3 },
+];
+
+const CATEGORIES = ['All', 'Starters', 'Biryani', 'Tandoori', 'Main Course', 'Beverages'];
+
+const REVIEWS = [
+  { name:'Ravi Kumar', date:'2 days ago', rating:5, text:'Honestly the best biryani in Bhimavaram. Mutton Biryani is absolutely finger-licking good. Will definitely come back every week!', avatar:'https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=100' },
+  { name:'Priya Lakshmi', date:'1 week ago', rating:5, text:'Ordered via WhatsApp and the food arrived hot and on time. Chicken 65 was crispy perfection. The packaging was also very neat and professional.', avatar:'https://images.pexels.com/photos/1065084/pexels-photo-1065084.jpeg?auto=compress&cs=tinysrgb&w=100' },
+  { name:'Srinivas Rao', date:'2 weeks ago', rating:4, text:'Tandoori Chicken is smoky and well-marinated. Great flavours, generous portions. The service is quick and staff are friendly. A solid 4 stars!', avatar:'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=100' },
+];
+
+// ─── CART CONTEXT ─────────────────────────────────────────────────────────────
+const CartContext = createContext();
+function CartProvider({ children }) {
+  const [cart, setCart] = useState([]);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2500);
+  };
+
+  const addToCart = useCallback((item) => {
+    setCart(prev => {
+      const ex = prev.find(i => i._id === item._id);
+      if (ex) return prev.map(i => i._id === item._id ? { ...i, qty: i.qty + 1 } : i);
+      return [...prev, { ...item, qty: 1 }];
+    });
+    showToast(`${item.name} added to cart 🛒`);
+  }, []);
+
+  const removeFromCart = useCallback((id) => {
+    setCart(prev => prev.filter(i => i._id !== id));
+  }, []);
+
+  const updateQty = useCallback((id, delta) => {
+    setCart(prev => prev
+      .map(i => i._id === id ? { ...i, qty: i.qty + delta } : i)
+      .filter(i => i.qty > 0)
+    );
+  }, []);
+
+  const clearCart = useCallback(() => setCart([]), []);
+
+  const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const tax = Math.round(subtotal * TAX_RATE);
+  const total = subtotal + DELIVERY_CHARGE + tax;
+  const itemCount = cart.reduce((sum, i) => sum + i.qty, 0);
+
+  return (
+    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQty, clearCart, subtotal, tax, total, itemCount }}>
+      {children}
+      {toast && <div className="toast">✅ {toast}</div>}
+    </CartContext.Provider>
+  );
+}
+
+// ─── NAVBAR ───────────────────────────────────────────────────────────────────
+function Navbar({ onCartOpen, onSection }) {
+  const { itemCount } = useContext(CartContext);
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const h = () => setScrolled(window.scrollY > 60);
+    window.addEventListener('scroll', h);
+    return () => window.removeEventListener('scroll', h);
+  }, []);
+
+  const go = (id) => { setMenuOpen(false); onSection(id); };
+
+  return (
+    <nav className={`navbar${scrolled ? ' scrolled' : ''}`}>
+      <div className="nav-logo" onClick={() => go('hero')}>
+        <div className="nav-logo-icon">🍗</div>
+        <div>
+          <div className="nav-logo-text">Hungry Birds</div>
+          <div className="nav-logo-sub">Multi Cuisine</div>
+        </div>
+      </div>
+      <ul className={`nav-links${menuOpen ? ' open' : ''}`}>
+        {[['menu','Menu'],['about','About'],['gallery','Gallery'],['reviews','Reviews'],['contact','Contact']].map(([id,label]) => (
+          <li key={id}><a onClick={() => go(id)}>{label}</a></li>
+        ))}
+      </ul>
+      <div style={{display:'flex',gap:'12px',alignItems:'center'}}>
+        <button className="nav-cart-btn" onClick={onCartOpen}>
+          🛒 Cart
+          {itemCount > 0 && <span className="cart-badge">{itemCount}</span>}
+        </button>
+        <div className="hamburger" onClick={() => setMenuOpen(m => !m)}>
+          <span/><span/><span/>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+// ─── HERO ─────────────────────────────────────────────────────────────────────
+function Hero({ onOrder }) {
+  return (
+    <section className="hero" id="hero">
+      <div className="hero-bg"/>
+      <div className="hero-overlay"/>
+      <div className="hero-content">
+        <div className="hero-badge">⭐ 4.3 Rating · 2297+ Reviews</div>
+        <h1 className="hero-title">
+          Taste the <span>Soul</span> of<br/>Andhra Cuisine
+        </h1>
+        <p className="hero-subtitle">
+          From smoky tandoors to aromatic dum biryanis — Hungry Birds brings authentic<br/>
+          multi-cuisine flavours to your table in Kadakatla, Andhra Pradesh.
+        </p>
+        <div className="hero-ctas">
+          <button className="btn-primary" onClick={onOrder}>Order Now 🍽️</button>
+          <button className="btn-secondary" onClick={() => document.getElementById('about')?.scrollIntoView({behavior:'smooth'})}>Explore Menu</button>
+        </div>
+      </div>
+      <div className="hero-stats">
+        {[['4.3★','Rating'],['2297+','Reviews'],['5+','Years'],['50+','Dishes']].map(([n,l]) => (
+          <div key={l} className="stat-item">
+            <div className="stat-num">{n}</div>
+            <div className="stat-label">{l}</div>
+          </div>
+        ))}
+      </div>
+      <div className="hero-scroll">
+        <div className="scroll-line"/>
+        <span>Scroll</span>
+      </div>
+    </section>
+  );
+}
+
+// ─── ABOUT ────────────────────────────────────────────────────────────────────
+function About() {
+  return (
+    <section className="section" id="about">
+      <div className="about-grid">
+        <div className="about-img-wrap">
+          <img src="https://images.pexels.com/photos/941861/pexels-photo-941861.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Restaurant interior" loading="lazy"/>
+          <div className="about-img-badge">
+            <div className="num">5+</div>
+            <div className="lbl">Years of Flavour</div>
+          </div>
+        </div>
+        <div className="about-text">
+          <span className="section-tag">Our Story</span>
+          <h2 className="section-title">Where Every Meal<br/>Tells a Story</h2>
+          <div className="section-line" style={{margin:'18px 0'}}/>
+          <p>Hungry Birds was born from a passion for authentic flavours and a commitment to quality. Nestled in the heart of Kadakatla, we serve a vibrant spectrum of Indian, Chinese, Tandoori, and Biryani specialties.</p>
+          <p>Every dish is crafted with fresh ingredients, age-old recipes, and modern technique — ensuring your meal is always a memory worth making.</p>
+          <div className="features-row">
+            {[
+              {icon:'🏠', title:'Dine-In', desc:'Cozy ambience for families and gatherings'},
+              {icon:'🚗', title:'Drive-Through', desc:'Quick pickup without leaving your car'},
+              {icon:'📦', title:'No-Contact Delivery', desc:'Fresh food delivered to your door safely'},
+            ].map(f => (
+              <div key={f.title} className="feature-card">
+                <div className="feature-icon">{f.icon}</div>
+                <div><h4>{f.title}</h4><p>{f.desc}</p></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── MENU CARD ────────────────────────────────────────────────────────────────
+function MenuCard({ item }) {
+  const { cart, addToCart, updateQty } = useContext(CartContext);
+  const inCart = cart.find(i => i._id === item._id);
+  const spiceColors = { Mild:'#22c55e', Medium:'#f59e0b', Hot:'#ef4444', 'Extra Hot':'#7c3aed' };
+
+  return (
+    <div className="menu-card">
+      <div className="menu-card-img-wrap">
+        <img
+          className="menu-card-img"
+          src={item.image}
+          alt={item.name}
+          loading="lazy"
+          onError={e => { e.target.src = 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=600'; }}
+        />
+        <div className={`veg-badge ${item.isVeg ? 'veg' : 'nonveg'}`}>
+          {item.isVeg ? '●' : '●'}
+        </div>
+        {item.isPopular && <div className="popular-ribbon">🔥 Popular</div>}
+      </div>
+      <div className="menu-card-body">
+        <div className="menu-card-name">{item.name}</div>
+        <div className="menu-card-desc">{item.description}</div>
+        <div style={{marginBottom:'12px'}}>
+          <span className="spice-dot">
+            <span style={{color:spiceColors[item.spiceLevel]||'#f59e0b'}}>🌶</span>
+            {item.spiceLevel}
+          </span>
+          {item.rating && <span style={{marginLeft:'12px',fontSize:'0.72rem',color:'#f59e0b'}}>⭐ {item.rating}</span>}
+        </div>
+        <div className="menu-card-footer">
+          <div className="menu-card-price">₹{item.price}</div>
+          {!inCart ? (
+            <button className="add-btn" onClick={() => addToCart(item)} title="Add to cart">+</button>
+          ) : (
+            <div className="qty-control">
+              <button className="qty-btn" onClick={() => updateQty(item._id, -1)}>−</button>
+              <span className="qty-num">{inCart.qty}</span>
+              <button className="qty-btn" onClick={() => updateQty(item._id, +1)}>+</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── MENU SECTION ─────────────────────────────────────────────────────────────
+function MenuSection() {
+  const [menu, setMenu] = useState(STATIC_MENU);
+  const [loading, setLoading] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('All');
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(`${API_BASE}/menu`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.data?.length) setMenu(d.data); })
+      .catch(() => {}) // silently fall back to static
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filtered = activeCategory === 'All' ? menu : menu.filter(i => i.category === activeCategory);
+
+  return (
+    <section className="menu-section" id="menu">
+      <div className="menu-inner">
+        <div className="section-header">
+          <span className="section-tag">Our Menu</span>
+          <h2 className="section-title">Crafted with Passion,<br/>Served with Pride</h2>
+          <div className="section-line"/>
+        </div>
+        <div className="category-tabs">
+          {CATEGORIES.map(cat => (
+            <button key={cat} className={`cat-tab${activeCategory===cat?' active':''}`} onClick={() => setActiveCategory(cat)}>
+              {cat}
+            </button>
+          ))}
+        </div>
+        {loading ? (
+          <div className="loader">
+            <div className="loader-dot"/><div className="loader-dot"/><div className="loader-dot"/>
+          </div>
+        ) : (
+          <div className="menu-grid">
+            {filtered.map((item, idx) => (
+              <div key={item._id} style={{animationDelay:`${idx * 0.05}s`}}>
+                <MenuCard item={item}/>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ─── GALLERY ──────────────────────────────────────────────────────────────────
+function Gallery() {
+  const imgs = [
+    { src:'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=800', alt:'Biryani', tall:true },
+    { src:'https://images.pexels.com/photos/2611917/pexels-photo-2611917.jpeg?auto=compress&cs=tinysrgb&w=600', alt:'Tandoori Chicken' },
+    { src:'https://images.pexels.com/photos/12737707/pexels-photo-12737707.jpeg?auto=compress&cs=tinysrgb&w=600', alt:'Butter Chicken' },
+    { src:'https://images.pexels.com/photos/941861/pexels-photo-941861.jpeg?auto=compress&cs=tinysrgb&w=600', alt:'Restaurant' },
+    { src:'https://images.pexels.com/photos/2338407/pexels-photo-2338407.jpeg?auto=compress&cs=tinysrgb&w=600', alt:'Starters' },
+  ];
+  return (
+    <section className="section" id="gallery">
+      <div className="section-header">
+        <span className="section-tag">Food Gallery</span>
+        <h2 className="section-title">A Feast for the Eyes</h2>
+        <div className="section-line"/>
+      </div>
+      <div className="gallery-grid">
+        {imgs.map(img => (
+          <div key={img.alt} className={`gallery-item${img.tall?' tall':''}`}>
+            <img src={img.src} alt={img.alt} loading="lazy"/>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ─── REVIEWS ──────────────────────────────────────────────────────────────────
+function Reviews() {
+  return (
+    <section className="section" id="reviews" style={{background:'var(--dark)',maxWidth:'100%',padding:'100px 0'}}>
+      <div style={{maxWidth:'1300px',margin:'0 auto',padding:'0 40px'}}>
+        <div className="section-header">
+          <span className="section-tag">Customer Love</span>
+          <h2 className="section-title">What Our Guests Say</h2>
+          <div className="section-line"/>
+        </div>
+        <div className="reviews-grid">
+          {REVIEWS.map(r => (
+            <div key={r.name} className="review-card">
+              <div className="review-stars">{'★'.repeat(r.rating)}{'☆'.repeat(5-r.rating)}</div>
+              <p className="review-text">"{r.text}"</p>
+              <div className="review-author">
+                <img className="review-avatar" src={r.avatar} alt={r.name} loading="lazy"/>
+                <div>
+                  <div className="review-name">{r.name}</div>
+                  <div className="review-date">{r.date} · Google Review</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── CONTACT / LOCATION ───────────────────────────────────────────────────────
+function Contact() {
+  const hours = [
+    ['Monday – Friday', '11:00 AM – 10:30 PM'],
+    ['Saturday', '10:00 AM – 11:00 PM'],
+    ['Sunday', '10:00 AM – 11:00 PM'],
+  ];
+  return (
+    <section className="section" id="contact">
+      <div className="section-header">
+        <span className="section-tag">Find Us</span>
+        <h2 className="section-title">Visit Hungry Birds</h2>
+        <div className="section-line"/>
+      </div>
+      <div className="location-grid">
+        <div className="location-info">
+          {[
+            { icon:'📍', label:'Address', val:'RG8C+RJ6, Ward 30, Ambedkar Nagar, Kadakatla, Bhimavaram, Andhra Pradesh 534101' },
+            { icon:'📞', label:'Phone', val:<a href="tel:+919069024999">+91 90690 24999</a> },
+            { icon:'💬', label:'WhatsApp', val:<a href="https://wa.me/919069024999" target="_blank">Chat with us on WhatsApp</a> },
+          ].map(r => (
+            <div key={r.label} className="info-row">
+              <div className="info-icon">{r.icon}</div>
+              <div><div className="info-label">{r.label}</div><div className="info-val">{r.val}</div></div>
+            </div>
+          ))}
+          <div className="info-row">
+            <div className="info-icon">🕐</div>
+            <div>
+              <div className="info-label">Opening Hours</div>
+              {hours.map(([d,t]) => (
+                <div key={d} style={{display:'flex',justifyContent:'space-between',marginBottom:'6px',fontSize:'0.88rem'}}>
+                  <span style={{color:'var(--muted)'}}>{d}</span>
+                  <span style={{color:'#fff'}}>{t}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="info-row">
+            <div className="info-icon">🛵</div>
+            <div>
+              <div className="info-label">Services</div>
+              <div className="info-val" style={{display:'flex',gap:'10px',flexWrap:'wrap',marginTop:'4px'}}>
+                {['Dine-In','Drive-Through','No-Contact Delivery'].map(s => (
+                  <span key={s} style={{background:'var(--orange-glow)',border:'1px solid rgba(255,107,26,0.3)',color:'var(--orange)',padding:'4px 12px',borderRadius:'20px',fontSize:'0.78rem'}}>{s}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="map-placeholder">
+          <div className="map-icon">📍</div>
+          <h3 style={{color:'#fff',fontFamily:'Playfair Display,serif',fontSize:'1.3rem',marginBottom:'8px'}}>Find Us on Google Maps</h3>
+          <p>RG8C+RJ6, Ward 30, Ambedkar Nagar, Kadakatla, Andhra Pradesh 534101</p>
+          <a href="https://maps.google.com/?q=Hungry+Birds+Multi+Cuisine+Restaurant+Kadakatla+Andhra+Pradesh" target="_blank" rel="noopener noreferrer">
+            Open in Google Maps →
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── CART DRAWER ─────────────────────────────────────────────────────────────
+function CartDrawer({ onClose, onCheckout }) {
+  const { cart, removeFromCart, updateQty, subtotal, tax, total } = useContext(CartContext);
+  return (
+    <>
+      <div className="cart-overlay" onClick={onClose}/>
+      <div className="cart-drawer">
+        <div className="cart-header">
+          <div className="cart-title">Your Cart 🛒</div>
+          <button className="cart-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="cart-items">
+          {cart.length === 0 ? (
+            <div className="cart-empty">
+              <div className="cart-empty-icon">🍽️</div>
+              <p>Your cart is empty.<br/>Add something delicious!</p>
+            </div>
+          ) : cart.map(item => (
+            <div key={item._id} className="cart-item">
+              <img className="cart-item-img" src={item.image} alt={item.name} onError={e=>{e.target.src='https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=100';}}/>
+              <div className="cart-item-info">
+                <div className="cart-item-name">{item.name}</div>
+                <div className="cart-item-price">₹{item.price} × {item.qty} = <strong>₹{item.price * item.qty}</strong></div>
+                <div style={{marginTop:'8px'}}>
+                  <div className="qty-control">
+                    <button className="qty-btn" onClick={() => updateQty(item._id, -1)}>−</button>
+                    <span className="qty-num">{item.qty}</span>
+                    <button className="qty-btn" onClick={() => updateQty(item._id, +1)}>+</button>
+                  </div>
+                </div>
+              </div>
+              <button onClick={() => removeFromCart(item._id)} style={{background:'none',border:'none',color:'#555',cursor:'pointer',fontSize:'1.1rem',padding:'4px'}}>✕</button>
+            </div>
+          ))}
+        </div>
+        {cart.length > 0 && (
+          <div className="cart-footer">
+            <div className="cart-summary">
+              <div className="cart-row"><span>Subtotal</span><span>₹{subtotal}</span></div>
+              <div className="cart-row"><span>Delivery</span><span>₹{DELIVERY_CHARGE}</span></div>
+              <div className="cart-row"><span>GST (5%)</span><span>₹{tax}</span></div>
+              <div className="cart-row cart-total"><span>Total</span><span style={{color:'var(--orange)'}}>₹{total}</span></div>
+            </div>
+            <button className="checkout-btn" onClick={onCheckout}>
+              🛒 Proceed to Checkout
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+// ─── CHECKOUT MODAL ───────────────────────────────────────────────────────────
+function CheckoutModal({ onClose }) {
+  const { cart, subtotal, tax, total, clearCart } = useContext(CartContext);
+  const [form, setForm] = useState({ name:'', phone:'', address:'', notes:'' });
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const validate = () => {
+    const e = {};
+    if (!form.name.trim()) e.name = 'Name is required';
+    if (!/^[6-9]\d{9}$/.test(form.phone)) e.phone = 'Enter valid 10-digit mobile number';
+    if (!form.address.trim()) e.address = 'Delivery address is required';
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const buildWAMessage = () => {
+    const items = cart.map(i => `• ${i.name} ×${i.qty} = ₹${i.price * i.qty}`).join('\n');
+    return encodeURIComponent(
+      `🍗 *ORDER — Hungry Birds*\n\n` +
+      `*Name:* ${form.name}\n*Phone:* ${form.phone}\n*Address:* ${form.address}\n\n` +
+      `*Items:*\n${items}\n\n` +
+      `*Subtotal:* ₹${subtotal}\n*Delivery:* ₹${DELIVERY_CHARGE}\n*GST:* ₹${tax}\n*TOTAL:* ₹${total}\n\n` +
+      (form.notes ? `*Notes:* ${form.notes}\n\n` : '') +
+      `Please confirm my order. Thank you! 🙏`
+    );
+  };
+
+  const handleSubmit = async () => {
+    if (!validate()) return;
+    setLoading(true);
+    try {
+      // Try to POST to backend
+      await fetch(`${API_BASE}/orders`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          customer: { name:form.name, phone:form.phone, address:form.address },
+          items: cart.map(i => ({ menuItemId:i._id, name:i.name, price:i.price, quantity:i.qty, image:i.image })),
+          subtotal, deliveryCharge:DELIVERY_CHARGE, notes:form.notes
+        })
+      }).catch(() => {}); // best-effort
+    } finally {
+      setLoading(false);
+    }
+    // Open WhatsApp
+    window.open(`https://wa.me/${WA_NUMBER}?text=${buildWAMessage()}`, '_blank');
+    setSuccess(true);
+    clearCart();
+  };
+
+  if (success) return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="success-screen">
+          <div className="success-icon">🎉</div>
+          <h2 className="success-title">Order Sent!</h2>
+          <p className="success-msg">
+            Your order has been sent via WhatsApp.<br/>
+            Our team will confirm it shortly.<br/>
+            <strong style={{color:'var(--orange)'}}>+91 90690 24999</strong>
+          </p>
+          <button className="btn-primary" onClick={onClose}>Back to Menu</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const field = (id, label, type='text', placeholder='') => (
+    <div className="form-group">
+      <label className="form-label">{label}</label>
+      <input type={type} className="form-input" placeholder={placeholder}
+        value={form[id]} onChange={e => setForm(f => ({...f,[id]:e.target.value}))}/>
+      {errors[id] && <p style={{color:'#ef4444',fontSize:'0.78rem',marginTop:'4px'}}>⚠ {errors[id]}</p>}
+    </div>
+  );
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <div className="modal-title">Checkout 🛒</div>
+          <button className="cart-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          <div className="order-summary-box">
+            <h4>Order Summary</h4>
+            {cart.map(i => (
+              <div key={i._id} className="summary-item">
+                <span>{i.name} ×{i.qty}</span><span>₹{i.price*i.qty}</span>
+              </div>
+            ))}
+            <hr className="summary-divider"/>
+            <div className="summary-item"><span>Subtotal</span><span>₹{subtotal}</span></div>
+            <div className="summary-item"><span>Delivery</span><span>₹{DELIVERY_CHARGE}</span></div>
+            <div className="summary-item"><span>GST (5%)</span><span>₹{tax}</span></div>
+            <hr className="summary-divider"/>
+            <div className="summary-total"><span>Total</span><span style={{color:'var(--orange)'}}>₹{total}</span></div>
+          </div>
+          {field('name','Your Name','text','e.g. Ravi Kumar')}
+          {field('phone','Mobile Number','tel','10-digit number')}
+          <div className="form-group">
+            <label className="form-label">Delivery Address</label>
+            <textarea className="form-input" placeholder="Full address including landmark..."
+              value={form.address} onChange={e => setForm(f=>({...f,address:e.target.value}))}/>
+            {errors.address && <p style={{color:'#ef4444',fontSize:'0.78rem',marginTop:'4px'}}>⚠ {errors.address}</p>}
+          </div>
+          <div className="form-group">
+            <label className="form-label">Special Instructions (optional)</label>
+            <textarea className="form-input" placeholder="Less spicy, extra sauce, etc."
+              value={form.notes} onChange={e => setForm(f=>({...f,notes:e.target.value}))} style={{minHeight:'60px'}}/>
+          </div>
+          <button className="wa-btn" onClick={handleSubmit} disabled={loading}>
+            <span className="wa-icon">💬</span>
+            {loading ? 'Placing Order…' : `Order via WhatsApp · ₹${total}`}
+          </button>
+          <p style={{textAlign:'center',color:'var(--muted)',fontSize:'0.78rem',marginTop:'12px'}}>
+            You'll be redirected to WhatsApp to confirm your order.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── FOOTER ───────────────────────────────────────────────────────────────────
+function Footer({ onSection }) {
+  return (
+    <footer>
+      <div className="footer-grid">
+        <div className="footer-brand">
+          <div className="nav-logo">
+            <div className="nav-logo-icon">🍗</div>
+            <div>
+              <div className="nav-logo-text">Hungry Birds</div>
+              <div className="nav-logo-sub">Multi Cuisine Restaurant</div>
+            </div>
+          </div>
+          <p>Serving authentic flavours from Andhra Pradesh — biryani, tandoori, Chinese and more. Quality food, every time.</p>
+          <div className="footer-social">
+            <a href="https://wa.me/919069024999" target="_blank" className="social-link" title="WhatsApp">💬</a>
+            <a href="tel:+919069024999" className="social-link" title="Call">📞</a>
+            <a href="https://maps.google.com/?q=Hungry+Birds+Kadakatla" target="_blank" className="social-link" title="Maps">📍</a>
+          </div>
+        </div>
+        <div className="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            {[['hero','Home'],['menu','Menu'],['about','About Us'],['gallery','Gallery'],['contact','Contact']].map(([id,l]) => (
+              <li key={id}><a onClick={() => onSection(id)}>{l}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div className="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="tel:+919069024999">+91 90690 24999</a></li>
+            <li><a href="https://wa.me/919069024999" target="_blank">WhatsApp Us</a></li>
+            <li><a>Ward 30, Kadakatla, AP</a></li>
+            <li><a>11 AM – 10:30 PM Daily</a></li>
+          </ul>
+        </div>
+      </div>
+      <div className="footer-bottom">
+        <p>© {new Date().getFullYear()} Hungry Birds Multi Cuisine Restaurant. All rights reserved.</p>
+        <p style={{color:'var(--orange)'}}>Made with ❤️ in Andhra Pradesh</p>
+      </div>
+    </footer>
+  );
+}
+
+// ─── APP ──────────────────────────────────────────────────────────────────────
+function App() {
+  const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const { itemCount } = useContext(CartContext);
+
+  const scrollTo = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior:'smooth' });
+  };
+
+  const openCheckout = () => {
+    if (itemCount === 0) { scrollTo('menu'); return; }
+    setCartOpen(false);
+    setCheckoutOpen(true);
+  };
+
+  return (
+    <div>
+      <Navbar onCartOpen={() => setCartOpen(true)} onSection={scrollTo}/>
+      <Hero onOrder={() => scrollTo('menu')}/>
+      <About/>
+      <MenuSection/>
+      <Gallery/>
+      <Reviews/>
+      <Contact/>
+      <Footer onSection={scrollTo}/>
+      {cartOpen && <CartDrawer onClose={() => setCartOpen(false)} onCheckout={openCheckout}/>}
+      {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)}/>}
+    </div>
+  );
+}
+
+// ─── ROOT ─────────────────────────────────────────────────────────────────────
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <CartProvider><App/></CartProvider>
+);
+</script>
+</body>
+</html>
